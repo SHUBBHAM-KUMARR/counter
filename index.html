@@ -1,270 +1,63 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Countdown Clock</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
-<style>
-  /* Layout: compact setup bar pinned at the top, then a grid of countdown cards that all stay in view. */
-  :root {
-    --bg: #ffffff;
-    --surface: #ffffff;
-    --surface-2: #f4f5f7;
-    --fg: #121826;
-    --muted: #5b6577;
-    --line: #e1e4ea;
-    --accent: #0b6e66;
-    --accent-fg: #ffffff;
-    --warn: #b4430f;
-    --font-ui: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --font-num: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #0d1117; --surface: #151b24; --surface-2: #1b2330; --fg: #e8edf5; --muted: #9aa5b8;
-      --line: #263041; --accent: #4fd1c0; --accent-fg: #07211e; --warn: #ff9a62; color-scheme: dark;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #0d1117; --surface: #151b24; --surface-2: #1b2330; --fg: #e8edf5; --muted: #9aa5b8;
-    --line: #263041; --accent: #4fd1c0; --accent-fg: #07211e; --warn: #ff9a62; color-scheme: dark;
-  }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Countdown Clock</title>
 
-  * { box-sizing: border-box; }
-  body {
-    background: var(--bg); color: var(--fg); font-family: var(--font-ui); font-size: 15px; line-height: 1.45;
-    padding-block: 16px 32px;
-    padding-left: max(16px, env(safe-area-inset-left, 0px));
-    padding-right: max(16px, env(safe-area-inset-right, 0px));
-  }
-  .wrap { max-width: 1100px; margin: 0 auto; display: grid; gap: 14px; }
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
-  /* ---------- setup bar ---------- */
-  .setup { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 10px; }
-  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; }
-  h1 { font-size: 1.05rem; font-weight: 700; margin: 0; }
-  .right { display: flex; align-items: center; gap: 12px; }
-  .theme { background: transparent; border: 1px solid var(--line); color: var(--fg); padding: 4px 12px; font-size: .84rem; }
-  .theme:hover { border-color: var(--accent); color: var(--accent); }
-  .now { color: var(--muted); font-size: .88rem; }
-  .now b { color: var(--fg); font-weight: 500; font-size: .98rem; font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+    <link rel="stylesheet" href="style.css">
+</head>
 
-  form { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; }
-  .field { display: grid; gap: 3px; min-width: 0; }
-  .field label { font-size: .78rem; color: var(--muted); }
-  input[type="text"], input[type="datetime-local"] {
-    font: inherit; color: var(--fg); background: var(--surface-2); border: 1px solid var(--line);
-    border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0;
-  }
-  input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  button { font: inherit; cursor: pointer; border-radius: 8px; }
-  .go { background: var(--accent); color: var(--accent-fg); border: 0; padding: 9px 18px; font-weight: 700; white-space: nowrap; }
-  .go:hover { filter: brightness(1.08); }
-  .err { color: var(--warn); font-size: .85rem; margin: 0; }
-  .err:empty { display: none; }
+<body>
+    <div class="wrap">
 
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .chips span { font-size: .78rem; color: var(--muted); margin-right: 2px; }
-  .chip { background: transparent; color: var(--fg); border: 1px solid var(--line); padding: 3px 10px; font-size: .82rem; }
-  .chip:hover { border-color: var(--accent); color: var(--accent); }
+        <section class="setup">
+            <div class="head">
+                <h1>Countdown Clock</h1>
 
-  /* ---------- cards ---------- */
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 12px; display: grid; gap: 10px; min-width: 0; align-content: start; }
-  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .nm { font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; min-width: 0; }
-  .dt { color: var(--muted); font-size: .8rem; }
-  .x { background: transparent; border: 1px solid var(--line); color: var(--muted); width: 28px; height: 28px; line-height: 1; padding: 0; flex: none; font-size: 1rem; }
-  .x:hover { color: var(--warn); border-color: var(--warn); }
+                <div class="right">
+                    <div class="now">
+                        Now
+                        <b id="now">--:--:--</b>
+                        <span id="today"></span>
+                    </div>
 
-  .units { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  .unit { background: var(--surface-2); border-radius: 8px; padding: 8px 2px 6px; text-align: center; min-width: 0; }
-  .unit .v { display: block; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.55rem; line-height: 1.1; }
-  .unit .l { display: block; font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
-  .card.done .v { color: var(--warn); }
+                    <button aria-label="Switch between light and dark mode"
+                        class="theme" id="themeBtn" type="button">
+                        Dark mode
+                    </button>
+                </div>
+            </div>
 
-  .bar { height: 5px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
-  .bar > i { display: block; height: 100%; width: 0; background: var(--accent); }
-  .card.done .bar > i { background: var(--warn); }
-  .foot { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: .76rem; font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+            <form id="f" novalidate>
+                <div class="field">
+                    <label for="label">Name (optional)</label>
+                    <input autocomplete="off" id="label" maxlength="60"
+                        placeholder="e.g. Exam, Flight, Birthday" type="text">
+                </div>
 
-  .empty { color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; padding: 24px; text-align: center; margin: 0; }
+                <div class="field">
+                    <label for="when">Date and time</label>
+                    <input id="when" type="datetime-local">
+                </div>
 
-  @media (max-width: 640px) {
-    form { grid-template-columns: 1fr; }
-    .go { width: 100%; }
-  }
-  @media (prefers-reduced-motion: no-preference) { .bar > i { transition: width .4s linear; } }
-</style>
+                <button class="go" type="submit">Start countdown</button>
+            </form>
 
-<div class="wrap">
-  <section class="setup">
-    <div class="head">
-      <h1>Countdown Clock</h1>
-      <div class="right">
-        <div class="now">Now <b id="now">--:--:--</b> <span id="today"></span></div>
-        <button type="button" class="theme" id="themeBtn" aria-label="Switch between light and dark mode">Dark mode</button>
-      </div>
+            <p class="err" id="err" role="alert"></p>
+
+            <div class="chips" id="chips">
+                <span>Quick:</span>
+            </div>
+        </section>
+
+        <section class="cards" id="cards"></section>
+
     </div>
-    <form id="f" novalidate>
-      <div class="field"><label for="label">Name (optional)</label><input type="text" id="label" placeholder="e.g. Exam, Flight, Birthday" maxlength="60" autocomplete="off"></div>
-      <div class="field"><label for="when">Date and time</label><input type="datetime-local" id="when"></div>
-      <button class="go" type="submit">Start countdown</button>
-    </form>
-    <p class="err" id="err" role="alert"></p>
-    <div class="chips" id="chips"><span>Quick:</span></div>
-  </section>
 
-  <section class="cards" id="cards"></section>
-</div>
-
-<script>
-(function () {
-  var KEY = "countdown-clock-v1";
-  var $ = function (id) { return document.getElementById(id); };
-  var items = [];
-
-  function pad(n) { n = String(n); return n.length < 2 ? "0" + n : n; }
-  function toInput(d) {
-    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
-  }
-  function fmtDate(ts) {
-    return new Date(ts).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
-  }
-  function split(ms) {
-    var s = Math.floor(Math.abs(ms) / 1000);
-    return { d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60, total: s };
-  }
-
-  function load() {
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (raw) { var o = JSON.parse(raw); items = o.items || []; }
-    } catch (e) {}
-  }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ items: items })); } catch (e) {} }
-
-  function tomorrowAt(h) { var d = new Date(); d.setDate(d.getDate() + 1); d.setHours(h, 0, 0, 0); return d; }
-  var presets = [
-    { name: "Tomorrow 8 AM", at: function () { return tomorrowAt(8); } },
-    { name: "Tonight 8 PM", at: function () { var d = new Date(); d.setHours(20, 0, 0, 0); if (d <= new Date()) d.setDate(d.getDate() + 1); return d; } },
-    { name: "In 1 hour", at: function () { return new Date(Date.now() + 3600000); } },
-    { name: "Next Monday 9 AM", at: function () { var d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); d.setHours(9, 0, 0, 0); return d; } },
-    { name: "New Year", at: function () { return new Date(new Date().getFullYear() + 1, 0, 1, 0, 0, 0); } }
-  ];
-
-  function addItem(label, ts) {
-    items.push({ id: String(Date.now()) + Math.floor(Math.random() * 1000), label: label, ts: ts, start: Date.now() });
-    save(); renderCards(); tick();
-  }
-
-  function renderChips() {
-    var box = $("chips");
-    presets.forEach(function (p) {
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "chip"; b.textContent = p.name;
-      b.addEventListener("click", function () { $("err").textContent = ""; addItem(p.name, p.at().getTime()); });
-      box.appendChild(b);
-    });
-  }
-
-  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
-
-  function renderCards() {
-    var box = $("cards");
-    box.innerHTML = "";
-    if (!items.length) {
-      box.appendChild(el("p", "empty", "No countdowns yet. Choose a date and time above, or tap a quick option."));
-      return;
-    }
-    items.slice().sort(function (a, b) { return a.ts - b.ts; }).forEach(function (it) {
-      var card = el("article", "card"); card.dataset.id = it.id;
-
-      var top = el("div", "top");
-      var info = el("div");
-      info.appendChild(el("div", "nm", it.label || "Countdown"));
-      info.appendChild(el("div", "dt", fmtDate(it.ts)));
-      var x = el("button", "x", "×"); x.type = "button"; x.title = "Remove"; x.setAttribute("aria-label", "Remove " + (it.label || "countdown"));
-      x.addEventListener("click", function () { items = items.filter(function (i) { return i.id !== it.id; }); save(); renderCards(); });
-      top.appendChild(info); top.appendChild(x);
-
-      var units = el("div", "units");
-      ["d:Days", "h:Hours", "m:Min", "s:Sec"].forEach(function (u) {
-        var k = u.split(":"), cell = el("div", "unit");
-        var v = el("span", "v", "00"); v.dataset.u = k[0];
-        cell.appendChild(v); cell.appendChild(el("span", "l", k[1]));
-        units.appendChild(cell);
-      });
-
-      var bar = el("div", "bar"); var fill = el("i"); fill.dataset.p = "1"; bar.appendChild(fill);
-      var foot = el("div", "foot"); var st = el("span"); st.dataset.s = "1"; var pc = el("span"); pc.dataset.pc = "1";
-      foot.appendChild(st); foot.appendChild(pc);
-
-      card.appendChild(top); card.appendChild(units); card.appendChild(bar); card.appendChild(foot);
-      box.appendChild(card);
-    });
-  }
-
-  function tick() {
-    var now = Date.now(), d = new Date(now);
-    $("now").textContent = pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
-    $("today").textContent = d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
-
-    document.querySelectorAll(".card").forEach(function (card) {
-      var it = items.filter(function (i) { return i.id === card.dataset.id; })[0];
-      if (!it) return;
-      var diff = it.ts - now, done = diff <= 0, p = split(diff);
-      card.classList.toggle("done", done);
-      card.querySelector('[data-u="d"]').textContent = pad(p.d);
-      card.querySelector('[data-u="h"]').textContent = pad(p.h);
-      card.querySelector('[data-u="m"]').textContent = pad(p.m);
-      card.querySelector('[data-u="s"]').textContent = pad(p.s);
-      var span = Math.max(1, it.ts - it.start);
-      var pct = done ? 100 : Math.min(100, Math.max(0, (now - it.start) / span * 100));
-      card.querySelector("[data-p]").style.width = pct + "%";
-      card.querySelector("[data-pc]").textContent = pct.toFixed(1) + "%";
-      card.querySelector("[data-s]").textContent = done ? "Reached, elapsed since" : Math.floor(p.total / 3600).toLocaleString() + " h total";
-    });
-  }
-
-  $("f").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var v = $("when").value, err = $("err");
-    if (!v) { err.textContent = "Choose a date and time first."; return; }
-    var ts = new Date(v).getTime();
-    if (isNaN(ts)) { err.textContent = "That date is not valid."; return; }
-    if (ts <= Date.now()) { err.textContent = "That time has already passed. Pick a time in the future."; return; }
-    err.textContent = "";
-    addItem($("label").value.trim(), ts);
-    $("label").value = "";
-  });
-
-  /* theme toggle: follows the system until the user picks one */
-  var root = document.documentElement, THEME_KEY = "countdown-clock-theme";
-  function isDark() {
-    var t = root.getAttribute("data-theme");
-    if (t) return t === "dark";
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  }
-  function syncBtn() { $("themeBtn").textContent = isDark() ? "Light mode" : "Dark mode"; }
-  try { var st = localStorage.getItem(THEME_KEY); if (st === "dark" || st === "light") root.setAttribute("data-theme", st); } catch (e) {}
-  $("themeBtn").addEventListener("click", function () {
-    var next = isDark() ? "light" : "dark";
-    root.setAttribute("data-theme", next);
-    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
-    syncBtn();
-  });
-  syncBtn();
-
-  load();
-  if (!items.length) {
-    items.push({ id: "default", label: "Tomorrow 8 AM", ts: tomorrowAt(8).getTime(), start: Date.now() });
-    save();
-  }
-  $("when").value = toInput(tomorrowAt(8));
-  $("when").min = toInput(new Date());
-  renderChips(); renderCards(); tick();
-  setInterval(tick, 250);
-})();
-</script>
-
-</body></html>
+    <script src="script.js"></script>
+</body>
+</html>
